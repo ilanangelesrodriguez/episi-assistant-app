@@ -1,15 +1,7 @@
-"use client";
-
-import type { ThemeProviderProps } from "next-themes";
-
-import * as React from "react";
-import { ThemeProvider as NextThemesProvider } from "next-themes";
-
-export interface ProvidersProps {
-  children: React.ReactNode;
-  themeProps?: ThemeProviderProps;
-}
-
-export function Providers({ children, themeProps }: ProvidersProps) {
-  return <NextThemesProvider {...themeProps}>{children}</NextThemesProvider>;
+'use client';
+import { ThemeProvider } from 'next-themes';
+import { MotionConfig } from 'framer-motion';
+import type { ReactNode } from 'react';
+export function Providers({children}: {children: ReactNode}) {
+  return <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange><MotionConfig reducedMotion="user">{children}</MotionConfig></ThemeProvider>;
 }
