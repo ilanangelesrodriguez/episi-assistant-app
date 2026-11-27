@@ -236,66 +236,64 @@ export function Admin() {
           if (!open && !busy) setReset(null);
         }}
       >
-          <Modal.Container>
-            <Modal.Dialog className="app-dialog">
-              <Modal.CloseTrigger aria-label="Cerrar" />
-              <Modal.Header>
-                <Modal.Heading>Restablecer contraseña</Modal.Heading>
-              </Modal.Header>
-              <Modal.Body>
-                <p>
-                  Asigna una nueva contraseña temporal a {reset?.name}. Sus
-                  sesiones activas serán revocadas.
-                </p>
-                <form
-                  id="reset-password"
-                  className="form-grid"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!reset) return;
-                    void run(async () => {
-                      await api(
-                        "admin/users/" + reset.id + "/password",
-                        "POST",
-                        { password: newPassword },
-                      );
-                      setReset(null);
-                      setNewPassword("");
-                      await load();
-                      toast.success("Contraseña restablecida");
+        <Modal.Container>
+          <Modal.Dialog className="app-dialog">
+            <Modal.CloseTrigger aria-label="Cerrar" />
+            <Modal.Header>
+              <Modal.Heading>Restablecer contraseña</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body>
+              <p>
+                Asigna una nueva contraseña temporal a {reset?.name}. Sus
+                sesiones activas serán revocadas.
+              </p>
+              <form
+                id="reset-password"
+                className="form-grid"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!reset) return;
+                  void run(async () => {
+                    await api("admin/users/" + reset.id + "/password", "POST", {
+                      password: newPassword,
                     });
-                  }}
-                >
-                  <Field
-                    label="Nueva contraseña temporal"
-                    type="password"
-                    minLength={12}
-                    autoComplete="new-password"
-                    value={newPassword}
-                    onChange={setNewPassword}
-                  />
-                </form>
-              </Modal.Body>
-              <Modal.Footer>
-                <Action
-                  variant="secondary"
-                  disabled={busy}
-                  onPress={() => setReset(null)}
-                >
-                  Cancelar
-                </Action>
-                <Action
-                  type="submit"
-                  form="reset-password"
-                  className="primary"
-                  disabled={busy}
-                >
-                  Guardar contraseña
-                </Action>
-              </Modal.Footer>
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal.Backdrop>
+                    setReset(null);
+                    setNewPassword("");
+                    await load();
+                    toast.success("Contraseña restablecida");
+                  });
+                }}
+              >
+                <Field
+                  label="Nueva contraseña temporal"
+                  type="password"
+                  minLength={12}
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={setNewPassword}
+                />
+              </form>
+            </Modal.Body>
+            <Modal.Footer>
+              <Action
+                variant="secondary"
+                disabled={busy}
+                onPress={() => setReset(null)}
+              >
+                Cancelar
+              </Action>
+              <Action
+                type="submit"
+                form="reset-password"
+                className="primary"
+                disabled={busy}
+              >
+                Guardar contraseña
+              </Action>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </section>
   );
 }

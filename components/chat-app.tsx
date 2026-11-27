@@ -336,7 +336,10 @@ export function ChatApp() {
                 isIconOnly
                 disabled={busy || loading}
                 aria-label={"Eliminar " + c.title}
-                onPress={() => {setMobile(false);setDeleting(c);}}
+                onPress={() => {
+                  setMobile(false);
+                  setDeleting(c);
+                }}
               >
                 <FiTrash2 />
               </Action>
@@ -605,19 +608,23 @@ export function ChatApp() {
   return (
     <main className="shell">
       <aside className="sidebar">{sidebar}</aside>
-      <Modal.Backdrop isOpen={mobile} onOpenChange={setMobile} className="mobile-menu-backdrop">
-          <Modal.Container className="mobile-menu-container" placement="top">
-            <Modal.Dialog className="mobile-menu-dialog" id="mobile-navigation">
-              <Modal.Heading className="sr-only">
-                Historial y cuenta
-              </Modal.Heading>
-              <Modal.CloseTrigger
-                className="sheet-close"
-                aria-label="Cerrar menú"
-              />
-              <div className="sidebar sheet-sidebar">{sidebar}</div>
-            </Modal.Dialog>
-          </Modal.Container>
+      <Modal.Backdrop
+        isOpen={mobile}
+        onOpenChange={setMobile}
+        className="mobile-menu-backdrop"
+      >
+        <Modal.Container className="mobile-menu-container" placement="top">
+          <Modal.Dialog className="mobile-menu-dialog" id="mobile-navigation">
+            <Modal.Heading className="sr-only">
+              Historial y cuenta
+            </Modal.Heading>
+            <Modal.CloseTrigger
+              className="sheet-close"
+              aria-label="Cerrar menú"
+            />
+            <div className="sidebar sheet-sidebar">{sidebar}</div>
+          </Modal.Dialog>
+        </Modal.Container>
       </Modal.Backdrop>
       <section className="main">
         <header className="topbar">
@@ -628,7 +635,7 @@ export function ChatApp() {
             onPress={() => setMobile(true)}
             aria-label="Abrir historial"
             aria-expanded={mobile}
-            aria-controls={mobile ? 'mobile-navigation' : undefined}
+            aria-controls={mobile ? "mobile-navigation" : undefined}
           >
             <FiMenu />
           </Action>
@@ -935,110 +942,110 @@ export function ChatApp() {
           if (!open && !busy) setEditing(null);
         }}
       >
-          <Modal.Container>
-            <Modal.Dialog className="app-dialog">
-              <Modal.CloseTrigger aria-label="Cerrar" />
-              <Modal.Header>
-                <Modal.Heading>Renombrar conversación</Modal.Heading>
-              </Modal.Header>
-              <Modal.Body>
-                <form
-                  id="rename-form"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!editing) return;
-                    void run(async () => {
-                      await api("conversations/" + editing.id, "PATCH", {
-                        title: editTitle.trim(),
-                      });
-                      const rows = await list();
-                      if (active?.id === editing.id)
-                        setActive(
-                          rows.find((x) => x.id === editing.id) ?? active,
-                        );
-                      setEditing(null);
-                      toast.success("Nombre actualizado");
+        <Modal.Container>
+          <Modal.Dialog className="app-dialog">
+            <Modal.CloseTrigger aria-label="Cerrar" />
+            <Modal.Header>
+              <Modal.Heading>Renombrar conversación</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body>
+              <form
+                id="rename-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!editing) return;
+                  void run(async () => {
+                    await api("conversations/" + editing.id, "PATCH", {
+                      title: editTitle.trim(),
                     });
-                  }}
-                >
-                  <Field
-                    label="Nombre del chat"
-                    value={editTitle}
-                    onChange={setEditTitle}
-                    maxLength={120}
-                  />
-                </form>
-              </Modal.Body>
-              <Modal.Footer>
-                <Action
-                  variant="secondary"
-                  disabled={busy}
-                  onPress={() => setEditing(null)}
-                >
-                  Cancelar
-                </Action>
-                <Action
-                  type="submit"
-                  form="rename-form"
-                  className="primary"
-                  disabled={busy || !editTitle.trim()}
-                >
-                  Guardar
-                </Action>
-              </Modal.Footer>
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal.Backdrop>
+                    const rows = await list();
+                    if (active?.id === editing.id)
+                      setActive(
+                        rows.find((x) => x.id === editing.id) ?? active,
+                      );
+                    setEditing(null);
+                    toast.success("Nombre actualizado");
+                  });
+                }}
+              >
+                <Field
+                  label="Nombre del chat"
+                  value={editTitle}
+                  onChange={setEditTitle}
+                  maxLength={120}
+                />
+              </form>
+            </Modal.Body>
+            <Modal.Footer>
+              <Action
+                variant="secondary"
+                disabled={busy}
+                onPress={() => setEditing(null)}
+              >
+                Cancelar
+              </Action>
+              <Action
+                type="submit"
+                form="rename-form"
+                className="primary"
+                disabled={busy || !editTitle.trim()}
+              >
+                Guardar
+              </Action>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
       <AlertDialog.Backdrop
         isOpen={!!deleting}
         onOpenChange={(open) => {
           if (!open && !busy) setDeleting(null);
         }}
       >
-          <AlertDialog.Container>
-            <AlertDialog.Dialog className="app-dialog">
-              <AlertDialog.Header>
-                <span className="danger-icon">
-                  <FiTrash2 />
-                </span>
-                <AlertDialog.Heading>
-                  ¿Eliminar esta conversación?
-                </AlertDialog.Heading>
-              </AlertDialog.Header>
-              <AlertDialog.Body>
-                <p>
-                  Se eliminará «{deleting?.title}» y su contexto. Esta acción no
-                  se puede deshacer.
-                </p>
-              </AlertDialog.Body>
-              <AlertDialog.Footer>
-                <Action
-                  variant="secondary"
-                  disabled={busy}
-                  onPress={() => setDeleting(null)}
-                >
-                  Conservar chat
-                </Action>
-                <Action
-                  variant="danger"
-                  disabled={busy}
-                  onPress={() => {
-                    if (!deleting) return;
-                    void run(async () => {
-                      await api("conversations/" + deleting.id, "DELETE");
-                      await list();
-                      if (active?.id === deleting.id) newChat();
-                      setDeleting(null);
-                      toast.success("Conversación eliminada");
-                    });
-                  }}
-                >
-                  Eliminar conversación
-                </Action>
-              </AlertDialog.Footer>
-            </AlertDialog.Dialog>
-          </AlertDialog.Container>
-        </AlertDialog.Backdrop>
+        <AlertDialog.Container>
+          <AlertDialog.Dialog className="app-dialog">
+            <AlertDialog.Header>
+              <span className="danger-icon">
+                <FiTrash2 />
+              </span>
+              <AlertDialog.Heading>
+                ¿Eliminar esta conversación?
+              </AlertDialog.Heading>
+            </AlertDialog.Header>
+            <AlertDialog.Body>
+              <p>
+                Se eliminará «{deleting?.title}» y su contexto. Esta acción no
+                se puede deshacer.
+              </p>
+            </AlertDialog.Body>
+            <AlertDialog.Footer>
+              <Action
+                variant="secondary"
+                disabled={busy}
+                onPress={() => setDeleting(null)}
+              >
+                Conservar chat
+              </Action>
+              <Action
+                variant="danger"
+                disabled={busy}
+                onPress={() => {
+                  if (!deleting) return;
+                  void run(async () => {
+                    await api("conversations/" + deleting.id, "DELETE");
+                    await list();
+                    if (active?.id === deleting.id) newChat();
+                    setDeleting(null);
+                    toast.success("Conversación eliminada");
+                  });
+                }}
+              >
+                Eliminar conversación
+              </Action>
+            </AlertDialog.Footer>
+          </AlertDialog.Dialog>
+        </AlertDialog.Container>
+      </AlertDialog.Backdrop>
     </main>
   );
 }

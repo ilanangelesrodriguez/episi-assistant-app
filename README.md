@@ -1,38 +1,117 @@
-# EPISI Assistant App — 2.0
+<div align="center">
 
-Frontend independiente de Next.js, React y TypeScript, basado en el flujo del repositorio `episi-assistant-app`: barra lateral, chat, sugerencias, Markdown y fuentes. La UI se reconstruyó con CSS propio; no es una copia completa de los componentes HeroUI ni de las páginas secundarias del repositorio original. Usar en una carpeta nueva o rama de integración, no sobrescribir sin revisar.
+# 🎓 EPISI Assistant
 
-## Inicio (PowerShell)
+### Tu asistente académico, en un solo lugar.
 
-Requiere Node.js 22 y el backend 2.0 ejecutándose en puerto 3000.
+Consultas claras · Fuentes a la vista · Conversaciones organizadas
+
+![Next.js 16](https://img.shields.io/badge/Next.js-16-111827?style=for-the-badge&logo=nextdotjs)
+![React 19](https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![HeroUI](https://img.shields.io/badge/HeroUI-7828C8?style=for-the-badge)
+
+**[Empezar](#-inicio-rápido) · [Accesos](#-un-acceso-para-cada-perfil) · [Comandos](#-comandos-del-día-a-día) · [Producción](#-listo-para-producción)**
+
+</div>
+
+---
+
+## ✨ ¿Qué puedes hacer?
+
+| 💬 Consulta                          | 📚 Comprende                                       | 🗂️ Organiza                         |
+| :----------------------------------- | :------------------------------------------------- | :---------------------------------- |
+| Conversa con el asistente académico. | Lee respuestas en Markdown y consulta sus fuentes. | Crea, renombra y elimina tus chats. |
+
+## 🚀 Inicio rápido
+
+> **Antes de empezar:** instala **Node.js 22** y ejecuta el **backend EPISI 2.0** en el puerto `3000`.
+
+### ① Instala
 
 ```powershell
 npm install
 Copy-Item .env.example .env.local
 ```
 
-Configura `EPISI_API_ACCESS_KEY` igual a `API_ACCESS_KEY` del backend, deja `EPISI_API_BASE_URL=http://localhost:3000` y `APP_ORIGIN=http://localhost:3001` en local.
+### ② Configura
+
+Completa estos valores en `.env.local`:
+
+| Variable               | Valor local                                                     |
+| :--------------------- | :-------------------------------------------------------------- |
+| `EPISI_API_BASE_URL`   | `http://localhost:3000`                                         |
+| `EPISI_API_ACCESS_KEY` | La misma `API_ACCESS_KEY` del backend; mínimo **32 caracteres** |
+| `APP_ORIGIN`           | `http://localhost:3001`                                         |
+
+### ③ Inicia
 
 ```powershell
 npm run dev
 ```
 
-Abre http://localhost:3001. Para producción fija `APP_ORIGIN` al dominio HTTPS exacto y `EPISI_API_BASE_URL` a la URL del backend HTTPS. No uses variables `NEXT_PUBLIC_` para claves. El proxy de Next conserva el token en cookie HttpOnly, SameSite=Lax, Secure en HTTPS, y acepta solicitudes desde cualquier origen mediante CORS, incluyendo preflight OPTIONS. Nunca se conecta directamente a Neon desde el navegador.
+**Abre tu asistente → [localhost:3001](http://localhost:3001)**
 
-## Accesos
+---
 
-- Administrador: inicia con el correo/contraseña del comando `db:admin` del backend. En «Administrar usuarios», crea cuentas, suspende/reactiva y restablece claves. Puede usar el chat normal.
-- Usuario: inicia con correo y contraseña temporal; debe cambiarla. Puede consultar su historial desde otros navegadores y dispositivos, crear, renombrar y eliminar chats.
-- Invitado: acceso sin registro, historial temporal ligado a cookie, no sincroniza entre dispositivos ni se transfiere al iniciar sesión. Al salir, no se puede recuperar. Límite según backend.
+## 👥 Un acceso para cada perfil
 
-El historial se consulta a PostgreSQL por API; no usa sessionStorage para mensajes ni tokens. No hay sincronización en vivo entre pestañas: recarga o vuelve a seleccionar la conversación. No hay migración de historial anterior. Si Dify no confirma un turno, se muestra un aviso y puede ser necesario crear un chat nuevo.
+| Perfil               | ¿Qué incluye?                                                                      | Primer acceso                                                                              |
+| :------------------- | :--------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
+| 🛡️ **Administrador** | Chat y gestión de usuarios: crear, suspender, reactivar y restablecer contraseñas. | Cuenta creada con `db:admin` en el backend.                                                |
+| 🎓 **Usuario**       | Chat e historial disponible entre dispositivos.                                    | Cambia tu contraseña temporal al ingresar.                                                 |
+| 👋 **Invitado**      | Chat sin registro e historial temporal asociado a su cookie.                       | Entra como invitado. El historial se pierde al salir y no se transfiere al iniciar sesión. |
 
-## Validación
+> [!NOTE]
+> Para actualizar el historial entre pestañas, recarga o selecciona otra vez la conversación. Si una respuesta no se confirma, actualiza el historial antes de reenviar; puede ser necesario crear otro chat.
 
-```powershell
-npm test
-npm run typecheck
-npm run build
+## 🛠️ Comandos del día a día
+
+| Quiero…                            | Comando             |
+| :--------------------------------- | :------------------ |
+| 💻 Desarrollar en el puerto `3001` | `npm run dev`       |
+| 🧪 Ejecutar las pruebas del proxy  | `npm test`          |
+| 🔎 Revisar los tipos               | `npm run typecheck` |
+| 📦 Compilar para producción        | `npm run build`     |
+| ▶️ Iniciar la versión compilada    | `npm start`         |
+
+## 🗂️ Encuentra lo que necesitas
+
+```text
+episi-assistant-app/
+├── app/          Páginas, layouts y rutas API
+├── components/   Chat, administración e interfaz
+├── config/       Configuración del sitio y fuentes
+├── lib/          Cliente API, tipos y lógica del proxy
+├── styles/       Estilos compartidos
+├── tests/        Pruebas del proxy
+└── public/       Recursos estáticos
 ```
 
-Las pruebas unitarias del proxy se ejecutaron sin dependencias externas. En este entorno no fue posible instalar paquetes de npm; no se comprobó compilación de Next ni el flujo real con Neon/Dify. Revisa los cambios antes de producción. El ZIP no contiene secretos ni node_modules.
+---
+
+## 🔐 Listo para producción
+
+- **Dominios:** configura `APP_ORIGIN` con el dominio HTTPS exacto y `EPISI_API_BASE_URL` con la URL HTTPS del backend.
+- **Secretos:** guarda las claves en el servidor, sin el prefijo `NEXT_PUBLIC_`.
+- **Sesión:** el proxy usa una cookie `HttpOnly`, `SameSite=Lax` y `Secure` en HTTPS.
+- **Datos:** el navegador consulta el proxy de Next.js; el backend accede a PostgreSQL y Dify.
+
+<details>
+<summary><strong>⚙️ Rutas adicionales de demostración</strong></summary>
+
+Las rutas `/api/access` y `/api/chat` requieren `EPISI_DEMO_CODE`: mínimo **16 caracteres** y diferente de la clave API.
+
+El chat principal utiliza `/api/episi`.
+
+</details>
+
+---
+
+<div align="center">
+
+**EPISI Assistant** · Consultar. Comprender. Continuar.
+
+[Volver arriba ↑](#-episi-assistant)
+
+</div>
