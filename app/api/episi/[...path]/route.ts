@@ -1,5 +1,5 @@
 import {NextRequest,NextResponse} from 'next/server';
-import {allowed,originAllowed,readConfig} from '../../../../lib/proxy-policy.mjs';
+import {allowed,corsHeaders,readConfig} from '../../../../lib/proxy-policy.mjs';
 export const runtime='nodejs';export const maxDuration=75;
 const error=(status:number,code:string,message:string)=>NextResponse.json({success:false,error:{code,message}},{status,headers:{'Cache-Control':'no-store'}});
 type Context={params:Promise<{path:string[]}>};
@@ -7,7 +7,6 @@ async function handle(req:NextRequest,{params}:Context){
  let c;try{c=readConfig(process.env);}catch{return error(503,'CONFIG','Configura la conexión con el backend.');}
  const path=(await params).path.join('/'),method=req.method;
  if(!allowed(method,path))return error(404,'NOT_FOUND','Ruta no encontrada.');
- if(!originAllowed(method,req.headers.get('origin'),c.origin))return error(403,'ORIGIN','Origen no autorizado.');
  const cookieName=c.secure?'__Host-episi_session':'episi_session';
  const token=req.cookies.get(cookieName)?.value;
  let payload:string|undefined;
@@ -24,4 +23,6 @@ async function handle(req:NextRequest,{params}:Context){
   const response=NextResponse.json(result,{status:upstream.status,headers:{'Cache-Control':'no-store'}});return response;
  }catch{return error(502,'UPSTREAM','No se pudo confirmar la respuesta del backend. Actualiza el historial antes de reenviar.');}
 }
-export const GET=handle;export const POST=handle;export const PATCH=handle;export const DELETE=handle;
+async function withCors(req:NextRequest,context:Context){const response=await handle(req,context);for(const [key,value] of Object.entries(corsHeaders(req.headers.get('origin'))))response.headers.set(key,value);return response;}
+export function OPTIONS(req:NextRequest){return new NextResponse(null,{status:204,headers:corsHeaders(req.headers.get('origin'))});}
+export const GET=withCors;export const POST=withCors;export const PATCH=withCors;export const DELETE=withCors;

@@ -17,7 +17,7 @@ Configura `EPISI_API_ACCESS_KEY` igual a `API_ACCESS_KEY` del backend, deja `EPI
 npm run dev
 ```
 
-Abre http://localhost:3001. Para producción fija `APP_ORIGIN` al dominio HTTPS exacto y `EPISI_API_BASE_URL` a la URL del backend HTTPS. No uses variables `NEXT_PUBLIC_` para claves. El proxy de Next conserva el token en cookie HttpOnly, SameSite=Lax, Secure en HTTPS, y exige origen exacto en operaciones de escritura. Nunca se conecta directamente a Neon desde el navegador.
+Abre http://localhost:3001. Para producción fija `APP_ORIGIN` al dominio HTTPS exacto y `EPISI_API_BASE_URL` a la URL del backend HTTPS. No uses variables `NEXT_PUBLIC_` para claves. El proxy de Next conserva el token en cookie HttpOnly, SameSite=Lax, Secure en HTTPS, y acepta solicitudes desde cualquier origen mediante CORS, incluyendo preflight OPTIONS. Nunca se conecta directamente a Neon desde el navegador.
 
 ## Accesos
 
