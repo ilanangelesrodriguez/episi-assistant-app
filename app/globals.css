@@ -1194,12 +1194,26 @@ svg {
   border: 0;
   padding-top: 50px;
 }
-.mobile-sheet {
-  width: min(320px, 88vw);
+.mobile-menu-backdrop {
+  justify-content: flex-start;
+  align-items: stretch;
 }
-.mobile-sheet .sheet__dialog {
-  height: 100%;
+.mobile-menu-container {
+  flex: none;
+  width: min(320px, 88vw);
+  height: 100dvh;
   padding: 0;
+  align-items: stretch;
+}
+.mobile-menu-dialog {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border-radius: 0 20px 20px 0;
+  overflow: hidden;
   background: var(--sidebar);
 }
 .sheet-close {

@@ -15,7 +15,6 @@ import {
   Chip,
   Modal,
   AlertDialog,
-  Sheet,
   TextArea,
   toast,
 } from "@heroui/react";
@@ -606,22 +605,20 @@ export function ChatApp() {
   return (
     <main className="shell">
       <aside className="sidebar">{sidebar}</aside>
-      <Sheet isOpen={mobile} onOpenChange={setMobile} placement="left">
-        <Sheet.Backdrop>
-          <Sheet.Content className="mobile-sheet">
-            <Sheet.Dialog>
-              <Sheet.Heading className="sr-only">
+      <Modal.Backdrop isOpen={mobile} onOpenChange={setMobile} className="mobile-menu-backdrop">
+          <Modal.Container className="mobile-menu-container" placement="top">
+            <Modal.Dialog className="mobile-menu-dialog" id="mobile-navigation">
+              <Modal.Heading className="sr-only">
                 Historial y cuenta
-              </Sheet.Heading>
-              <Sheet.CloseTrigger
+              </Modal.Heading>
+              <Modal.CloseTrigger
                 className="sheet-close"
                 aria-label="Cerrar menú"
               />
               <div className="sidebar sheet-sidebar">{sidebar}</div>
-            </Sheet.Dialog>
-          </Sheet.Content>
-        </Sheet.Backdrop>
-      </Sheet>
+            </Modal.Dialog>
+          </Modal.Container>
+      </Modal.Backdrop>
       <section className="main">
         <header className="topbar">
           <Action
@@ -630,6 +627,8 @@ export function ChatApp() {
             isIconOnly
             onPress={() => setMobile(true)}
             aria-label="Abrir historial"
+            aria-expanded={mobile}
+            aria-controls={mobile ? 'mobile-navigation' : undefined}
           >
             <FiMenu />
           </Action>
