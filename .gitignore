@@ -1,6 +1,4 @@
 node_modules/
-node_modules.recovery/
-package-lock.recovery.json
 .next/
 .env*
 !.env.example
