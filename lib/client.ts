@@ -1,12 +1,5 @@
-import type { ChatRequest, ChatResponse } from './chat-types';
-export class ChatError extends Error {
-  constructor(message: string, public status: number, public code: string, public requestId?: string) { super(message); this.name = 'ChatError'; }
-}
-async function request<T>(path: string, code: string, payload: object, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json','X-EPISI-Access':code}, body: JSON.stringify(payload), cache:'no-store', signal});
-  const result = await response.json().catch(()=>null);
-  if (!response.ok || result?.success !== true) throw new ChatError(result?.error?.message || 'No se pudo conectar con el servicio. Intenta nuevamente.',response.status,result?.error?.code || 'NETWORK_ERROR',result?.requestId);
-  return result.data as T;
-}
-export function verifyAccess(code: string, signal?: AbortSignal) { return request<{authorized: boolean}>('/api/access',code,{},signal); }
-export function sendChat(body: ChatRequest, code: string, signal?: AbortSignal) { return request<ChatResponse>('/api/chat',code,body,signal); }
+export type User={id:string;name:string;email:string|null;role:'admin'|'user'|'guest';active:boolean;mustChangePassword:boolean;createdAt:string};
+export type Conversation={id:string;title:string;state:'ready'|'uncertain';createdAt:string;updatedAt:string};
+export type Message={id:string;role:'user'|'assistant';content:string;sources:{document:string}[];status:'pending'|'complete'|'failed'|'uncertain';at:string;requestId:string};
+export class ApiError extends Error{constructor(message:string,public status:number,public code:string){super(message);}}
+export async function api<T>(path:string,method='GET',data?:object):Promise<T>{const response=await fetch('/api/episi/'+path,{method,cache:'no-store',...(method==='POST'||method==='PATCH'?{headers:{'Content-Type':'application/json'},body:JSON.stringify(data??{})}:{})});const r=await response.json().catch(()=>null);if(!response.ok||!r?.success)throw new ApiError(r?.error?.message||'No se pudo conectar.',response.status,r?.error?.code||'NETWORK');return r.data as T;}
